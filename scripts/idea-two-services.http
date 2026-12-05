@@ -1,0 +1,168 @@
+# IntelliJ HTTP Client. Fill scripts/http-client.private.env.json and select "local".
+# Run in order, or Run All Requests. Only use your own localhost development database.
+# All assertion outcomes below are expectations for YOUR run, not pre-filled results.
+
+### 01 User health
+GET http://127.0.0.1:8081/actuator/health
+
+> {% client.test("User healthy", function () { client.assert(response.status === 200 && response.body.status === "UP"); }); %}
+
+### 02 Product health
+GET http://127.0.0.1:8082/actuator/health
+
+> {% client.test("Product healthy", function () { client.assert(response.status === 200 && response.body.status === "UP"); }); %}
+
+### 03 Register a fresh ordinary user
+< {%
+  client.global.set("demoUsername", "idea_" + Date.now());
+  client.global.set("demoPassword", "Idea-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+%}
+POST http://127.0.0.1:8081/api/users/register
+Content-Type: application/json
+
+{"username":"{{demoUsername}}","password":"{{demoPassword}}"}
+
+> {%
+  client.test("Register 201 / USER role / no password", function () {
+    client.assert(response.status === 201);
+    client.assert(response.body.roles[0] === "USER");
+    client.assert(!response.body.password && !response.body.passwordHash);
+  });
+  client.global.set("demoUserId", response.body.id);
+%}
+
+### 04 Duplicate username must fail
+POST http://127.0.0.1:8081/api/users/register
+Content-Type: application/json
+
+{"username":"{{demoUsername}}","password":"{{demoPassword}}"}
+
+> {% client.test("Duplicate username 409", function () { client.assert(response.status === 409 && response.body.code === "USERNAME_EXISTS"); }); %}
+
+### 05 Login as ordinary user
+POST http://127.0.0.1:8081/api/auth/login
+Content-Type: application/json
+
+{"username":"{{demoUsername}}","password":"{{demoPassword}}"}
+
+> {%
+  client.test("Login 200 / Bearer", function () { client.assert(response.status === 200 && response.body.tokenType === "Bearer"); });
+  client.global.set("demoUserToken", response.body.accessToken);
+%}
+
+### 06 Read own identity
+GET http://127.0.0.1:8081/api/users/me
+Authorization: Bearer {{demoUserToken}}
+
+> {% client.test("Own identity 200", function () { client.assert(response.status === 200 && response.body.id === client.global.get("demoUserId")); }); %}
+
+### 07 No JWT must fail
+GET http://127.0.0.1:8081/api/users/me
+
+> {% client.test("Unauthenticated 401", function () { client.assert(response.status === 401); }); %}
+
+### 08 Wrong password must fail
+POST http://127.0.0.1:8081/api/auth/login
+Content-Type: application/json
+
+{"username":"{{demoUsername}}","password":"incorrect-test-password"}
+
+> {% client.test("Wrong password 401", function () { client.assert(response.status === 401); }); %}
+
+### 09 Public product list
+GET http://127.0.0.1:8082/api/products?page=0&size=20
+
+> {% client.test("Public catalogue 200", function () { client.assert(response.status === 200 && Array.isArray(response.body.items)); }); %}
+
+### 10 Login as locally initialized ADMIN
+POST http://127.0.0.1:8081/api/auth/login
+Content-Type: application/json
+
+{"username":"{{adminUsername}}","password":"{{adminPassword}}"}
+
+> {%
+  client.test("Admin login 200", function () { client.assert(response.status === 200); });
+  client.global.set("demoAdminToken", response.body.accessToken);
+%}
+
+### 11 Create product with ADMIN JWT
+POST http://127.0.0.1:8082/api/admin/products
+Authorization: Bearer {{demoAdminToken}}
+Idempotency-Key: idea-create-{{demoUsername}}
+Content-Type: application/json
+
+{"name":"IDEA Product {{demoUsername}}","description":"Local manual verification","unitPrice":"39.90","currency":"CNY","status":"ON_SALE"}
+
+> {%
+  client.test("Product persisted 201 / exact money", function () { client.assert(response.status === 201 && response.body.unitPrice === "39.90" && response.body.version === 0); });
+  client.global.set("demoProductId", response.body.id);
+%}
+
+### 12 Same key and body must reuse the first product
+POST http://127.0.0.1:8082/api/admin/products
+Authorization: Bearer {{demoAdminToken}}
+Idempotency-Key: idea-create-{{demoUsername}}
+Content-Type: application/json
+
+{"name":"IDEA Product {{demoUsername}}","description":"Local manual verification","unitPrice":"39.90","currency":"CNY","status":"ON_SALE"}
+
+> {% client.test("Replay returns same ID", function () { client.assert(response.status === 201 && response.body.id === client.global.get("demoProductId")); }); %}
+
+### 13 Same key with different body must fail
+POST http://127.0.0.1:8082/api/admin/products
+Authorization: Bearer {{demoAdminToken}}
+Idempotency-Key: idea-create-{{demoUsername}}
+Content-Type: application/json
+
+{"name":"Changed product","description":"Local manual verification","unitPrice":"39.90","currency":"CNY","status":"ON_SALE"}
+
+> {% client.test("Idempotency conflict 409", function () { client.assert(response.status === 409 && response.body.code === "IDEMPOTENCY_CONFLICT"); }); %}
+
+### 14 Ordinary USER cannot manage products
+POST http://127.0.0.1:8082/api/admin/products
+Authorization: Bearer {{demoUserToken}}
+Idempotency-Key: idea-forbidden-{{demoUsername}}
+Content-Type: application/json
+
+{"name":"Forbidden","description":"","unitPrice":"39.90","currency":"CNY","status":"ON_SALE"}
+
+> {% client.test("USER management denied 403", function () { client.assert(response.status === 403); }); %}
+
+### 15 Take product off sale and change price
+PATCH http://127.0.0.1:8082/api/admin/products/{{demoProductId}}
+Authorization: Bearer {{demoAdminToken}}
+Idempotency-Key: idea-off-{{demoUsername}}
+Content-Type: application/json
+
+{"expectedVersion":0,"status":"OFF_SALE","unitPrice":"40.00"}
+
+> {% client.test("Update 200 / version 1", function () { client.assert(response.status === 200 && response.body.status === "OFF_SALE" && response.body.version === 1); }); %}
+
+### 16 Stale version must fail
+PATCH http://127.0.0.1:8082/api/admin/products/{{demoProductId}}
+Authorization: Bearer {{demoAdminToken}}
+Idempotency-Key: idea-stale-{{demoUsername}}
+Content-Type: application/json
+
+{"expectedVersion":0,"name":"Stale update"}
+
+> {% client.test("Stale version 409", function () { client.assert(response.status === 409 && response.body.code === "VERSION_CONFLICT"); }); %}
+
+### 17 Product detail remains queryable after off-sale
+GET http://127.0.0.1:8082/api/products/{{demoProductId}}
+
+> {% client.test("Off-sale detail retained", function () { client.assert(response.status === 200 && response.body.status === "OFF_SALE" && response.body.unitPrice === "40.00"); }); %}
+
+### 18 Off-sale product absent from public list
+GET http://127.0.0.1:8082/api/products?q={{demoUsername}}
+
+> {% client.test("Off-sale excluded from list", function () { client.assert(response.status === 200 && response.body.totalElements === 0); }); %}
+
+### 19 Missing idempotency key must fail
+POST http://127.0.0.1:8082/api/admin/products
+Authorization: Bearer {{demoAdminToken}}
+Content-Type: application/json
+
+{"name":"No key","description":"","unitPrice":"39.90","currency":"CNY","status":"DRAFT"}
+
+> {% client.test("Missing key 400", function () { client.assert(response.status === 400 && response.body.code === "IDEMPOTENCY_KEY_REQUIRED"); }); %}

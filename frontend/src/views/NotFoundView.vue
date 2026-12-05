@@ -1,0 +1,1 @@
+<template><main class="not-found"><span class="eyebrow">SIX / 404</span><h1>这个页面暂时迷路了</h1><p>地址可能有误，回到商店继续发现好物吧。</p><RouterLink to="/products"><el-button type="primary" size="large">返回商店</el-button></RouterLink></main></template>

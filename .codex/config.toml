@@ -1,0 +1,4 @@
+# Optional project-local Codex defaults. Loaded only for trusted projects.
+# Keep local permissions conservative. Approval may still be requested for Docker/network access.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"

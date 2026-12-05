@@ -1,0 +1,36 @@
+server:
+  address: ${BIND_ADDRESS:127.0.0.1}
+  port: ${PORT:8086}
+  tomcat:
+    connection-timeout: 5s
+spring:
+  config:
+    import: classpath:observability.properties
+  application:
+    name: payment-service
+  datasource:
+    url: ${PAYMENT_DB_URL}
+    username: ${PAYMENT_DB_USER}
+    password: ${PAYMENT_DB_PASSWORD}
+    hikari:
+      connection-timeout: 1000
+      maximum-pool-size: 8
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      connection-init-sql: "SET SESSION time_zone = '+00:00', innodb_lock_wait_timeout = 1"
+  flyway:
+    url: ${PAYMENT_DB_URL}
+    user: ${PAYMENT_MIGRATION_USER}
+    password: ${PAYMENT_MIGRATION_PASSWORD}
+    clean-disabled: true
+  jackson:
+    deserialization:
+      fail-on-trailing-tokens: true
+app:
+  jwt:
+    public-key: ${JWT_PUBLIC_KEY_PATH}
+    kid: ${JWT_KID}
+  internal:
+    order: ${ORDER_SERVICE_TOKEN:}
+  simulation:
+    outcome: ${PAYMENT_SIMULATION_OUTCOME:SUCCESS}
+    delay-seconds: ${PAYMENT_SIMULATION_DELAY_SECONDS:0}

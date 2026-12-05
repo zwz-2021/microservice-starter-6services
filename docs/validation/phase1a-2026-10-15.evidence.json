@@ -1,0 +1,82 @@
+{
+  "result": "PASS",
+  "timeUtc": "2026-10-15T08:49:40.717469+00:00",
+  "checks": [
+    {
+      "check": "isolated MySQL ready",
+      "result": "PASS",
+      "version": "8.4.6",
+      "port": 56822,
+      "pid": 21900
+    },
+    {
+      "check": "fresh two-schema bootstrap",
+      "result": "PASS"
+    },
+    {
+      "check": "V1 to V2 migrations and two distinct JVMs",
+      "result": "PASS",
+      "pids": {
+        "user": 21000,
+        "product": 7560
+      }
+    },
+    {
+      "check": "runtime and migration accounts isolated; runtime DDL forbidden",
+      "result": "PASS"
+    },
+    {
+      "check": "User registration, normalized uniqueness, BCrypt, login and access control",
+      "result": "PASS"
+    },
+    {
+      "check": "concurrent username uniqueness",
+      "result": "PASS",
+      "httpStatuses": [
+        201,
+        409,
+        409,
+        409
+      ]
+    },
+    {
+      "check": "Product management, exact money, paging, authorization, durable and concurrent idempotency",
+      "result": "PASS"
+    },
+    {
+      "check": "version CAS, sale filtering and all-or-nothing internal batch validation",
+      "result": "PASS"
+    },
+    {
+      "check": "User state, idempotency, disabled login/me and internal caller restrictions",
+      "result": "PASS"
+    },
+    {
+      "check": "real HTTP JWT signature/issuer/audience/expiry and bounded/invalid JSON rejection",
+      "result": "PASS"
+    },
+    {
+      "check": "real MySQL CHECK constraints",
+      "result": "PASS"
+    },
+    {
+      "check": "independent offline startup, public-key authorization and JVM restart persistence",
+      "result": "PASS"
+    },
+    {
+      "check": "database restart persistence and Flyway repeat validation",
+      "result": "PASS",
+      "oldPid": 21900,
+      "newPid": 19904
+    },
+    {
+      "check": "Flyway checksum mismatch refuses startup (isolated test DB only)",
+      "result": "PASS"
+    },
+    {
+      "check": "test processes stopped and MySQL listener closed",
+      "result": "PASS"
+    }
+  ],
+  "archiveNote": "Original disposable smoke directories are being removed on 2026-10-15 at user request; this is the previously observed acceptance record."
+}

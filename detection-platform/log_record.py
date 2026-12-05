@@ -1,0 +1,197 @@
+"""Project one service log line onto a small, non-sensitive event schema.
+
+Both ServiceLogFormatter JSON and Docker's json-file envelope are accepted.
+Application messages and unrecognised fields never cross this boundary. Source
+timestamps retain their nanoseconds; Docker's transport time is not event time.
+"""
+
+from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+import re
+from uuid import UUID
+from metrics_snapshot import SERVICES
+
+
+_LEVELS = frozenset(("TRACE", "DEBUG", "INFO", "WARN", "ERROR"))
+_ERROR_TYPES = frozenset((
+    "TIMEOUT", "DB_CONNECTION_FAILURE", "HTTP_5XX", "AUTH_FAILURE",
+    "INVENTORY_CONFLICT", "OTHER",
+))
+_METHODS = frozenset(("GET", "HEAD", "POST", "PUT", "DELETE", "CONNECT", "OPTIONS", "TRACE", "PATCH"))
+_BASE_FIELDS = frozenset(("timestamp", "service", "level", "traceId", "errorType", "message"))
+_REQUEST_FIELDS = frozenset(("requestId", "method", "route", "status", "durationMs"))
+MAX_LINE_BYTES = 256 * 1024
+_TIMESTAMP = re.compile(
+    r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})"
+    r"(?:\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})"
+)
+_TRACE_ID = re.compile(r"[0-9a-f]{32}")
+_UUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+
+# Only these templates are stored verbatim. Other Actuator routes are grouped
+# at their root so probe details never enter the event store.
+_COMMON_ROUTES = frozenset(("UNKNOWN", "/error", "/actuator", "/actuator/health", "/actuator/prometheus"))
+_ROUTES = {
+    "user-service": frozenset((
+        "/api/users/register", "/api/auth/login", "/api/users/me",
+        "/api/admin/users/{id}/status", "/internal/users/{id}/status",
+    )),
+    "product-service": frozenset((
+        "/api/products", "/api/products/{id}", "/api/admin/products",
+        "/api/admin/products/{id}", "/internal/products/batch-validate",
+    )),
+    "inventory-service": frozenset((
+        "/api/inventory/{productId}", "/api/admin/inventory/{productId}",
+        "/api/admin/inventory/{productId}/stock", "/api/admin/inventory/{productId}/adjustments",
+        "/internal/inventory/reservations", "/internal/inventory/reservations/by-order/{orderId}",
+        "/internal/inventory/reservations/by-order/{orderId}/confirm",
+        "/internal/inventory/reservations/by-order/{orderId}/release",
+    )),
+    "cart-service": frozenset((
+        "/api/cart", "/api/cart/items", "/api/cart/items/{productId}",
+        "/internal/carts/{userId}/snapshot", "/internal/carts/{userId}/checkout-cleanup",
+    )),
+    "order-service": frozenset((
+        "/api/orders", "/api/orders/{id}", "/api/orders/{id}/pay", "/api/orders/{id}/cancel",
+    )),
+    "payment-service": frozenset((
+        "/internal/payments", "/internal/payments/{paymentId}",
+        "/internal/payments/by-order/{orderId}", "/internal/payments/by-order/{orderId}/close",
+    )),
+}
+
+
+def _invalid():
+    raise ValueError("Invalid service log event")
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            _invalid()
+        result[key] = value
+    return result
+
+
+def _object(text):
+    value = json.loads(text, object_pairs_hook=_unique_object, parse_constant=lambda _: _invalid())
+    if not isinstance(value, dict):
+        _invalid()
+    return value
+
+
+def normalize_timestamp(value):
+    """Return one offset-aware ISO timestamp as sortable, nanosecond UTC text."""
+    if not isinstance(value, str):
+        raise ValueError("Expected an ISO timestamp with a UTC offset")
+    match = _TIMESTAMP.fullmatch(value)
+    if match is None:
+        raise ValueError("Expected an ISO timestamp with a UTC offset")
+    whole, fraction, zone = match.groups()
+    # Parse only whole seconds with datetime: its microsecond precision must
+    # never truncate the original fraction or round an event into another second.
+    instant = datetime.fromisoformat(whole)
+    if zone == "Z":
+        offset = timedelta(0)
+    else:
+        hours, minutes = int(zone[1:3]), int(zone[4:6])
+        if hours > 23 or minutes > 59:
+            raise ValueError("Invalid UTC offset")
+        offset = timedelta(hours=hours, minutes=minutes)
+        if zone[0] == "-":
+            offset = -offset
+    try:
+        utc = instant.replace(tzinfo=timezone(offset)).astimezone(timezone.utc)
+    except OverflowError:
+        raise ValueError("UTC timestamp out of range") from None
+    return utc.isoformat(timespec="seconds")[:-6] + "." + (fraction or "").ljust(9, "0") + "Z"
+
+
+def _trace_id(value):
+    if value is None:
+        return None
+    if not isinstance(value, str) or _TRACE_ID.fullmatch(value) is None or int(value, 16) == 0:
+        _invalid()
+    return value
+
+
+def _request_id(value):
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        _invalid()
+    if _UUID.fullmatch(value):
+        return str(UUID(value))
+    # UUIDs are generated by RequestGuard. Treat any other source (including a
+    # future client-controlled header) as opaque; never persist its raw text.
+    return "sha256:" + hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def parse_event(raw: bytes, service: str) -> dict:
+    """Return the allowlisted event fields, or raise a non-sensitive ValueError.
+
+    Unlisted Actuator paths become /actuator. Other unknown routes and methods
+    become UNKNOWN. Invalid required fields, service mismatches, duplicate JSON keys,
+    diagnostics, and incomplete/malformed Docker envelopes are rejected.
+    """
+    try:
+        if not isinstance(raw, bytes) or not raw or len(raw) > MAX_LINE_BYTES:
+            _invalid()
+        if not isinstance(service, str) or service not in SERVICES:
+            _invalid()
+        row = _object(raw.decode("utf-8"))
+        if "service" not in row and "log" in row:
+            if not isinstance(row.get("log"), str) or row.get("stream") not in ("stdout", "stderr"):
+                _invalid()
+            normalize_timestamp(row.get("time"))
+            row = _object(row["log"])
+        if not _BASE_FIELDS.issubset(row) or row["service"] != service:
+            _invalid()
+        if not isinstance(row["level"], str) or row["level"] not in _LEVELS:
+            _invalid()
+        error_type = row["errorType"]
+        if error_type is not None and (not isinstance(error_type, str) or error_type not in _ERROR_TYPES):
+            _invalid()
+        if not isinstance(row["message"], str):
+            _invalid()
+        result = {
+            "timestamp": normalize_timestamp(row["timestamp"]),
+            "service": service,
+            "level": row["level"],
+            "error_type": error_type,
+            "message": "application_log",
+            "http_method": None,
+            "route": None,
+            "status": None,
+            "duration_ms": None,
+            "trace_id": _trace_id(row["traceId"]),
+            "request_id": None,
+        }
+        if row["message"] == "http_request":
+            if not _REQUEST_FIELDS.issubset(row):
+                _invalid()
+            method, route = row["method"], row["route"]
+            status, duration = row["status"], row["durationMs"]
+            if not isinstance(method, str) or not isinstance(route, str):
+                _invalid()
+            if type(status) is not int or not 100 <= status <= 599:
+                _invalid()
+            if type(duration) is not int or not 0 <= duration <= 2**63 - 1:
+                _invalid()
+            if route not in _COMMON_ROUTES and route not in _ROUTES[service]:
+                route = "/actuator" if route.startswith("/actuator/") else "UNKNOWN"
+            result.update({
+                "message": "http_request",
+                "http_method": method if method in _METHODS else "UNKNOWN",
+                "route": route,
+                "status": status,
+                "duration_ms": duration,
+                "request_id": _request_id(row["requestId"]),
+            })
+        return result
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        # JSON/date/Unicode errors can contain source text; neither callers nor
+        # error logs may receive that text through an exception or its context.
+        raise ValueError("Invalid service log event") from None

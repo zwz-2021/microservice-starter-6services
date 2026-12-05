@@ -1,0 +1,7 @@
+# Phase 3.6 training and artifact reload on CPython 3.13.13
+scikit-learn==1.9.0
+numpy==2.4.6
+scipy==1.18.0
+joblib==1.5.3
+threadpoolctl==3.6.0
+narwhals==2.22.1

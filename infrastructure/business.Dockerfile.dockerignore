@@ -1,0 +1,11 @@
+**
+!*-service
+!*-service/target
+!*-service/target/*-0.1.0-SNAPSHOT.jar
+!.local
+!.local/observability-tools
+!.local/observability-tools/opentelemetry-javaagent-2.33.1.jar
+!.local/phase2-build
+!.local/phase2-build/*-service
+!.local/phase2-build/*-service/target
+!.local/phase2-build/*-service/target/*-0.1.0-SNAPSHOT.jar

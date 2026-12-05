@@ -1,0 +1,575 @@
+{
+  "dateAsiaShanghai": "2026-11-02",
+  "scope": "Six business backends review and reproduced defect fixes; local JVM/MySQL verification",
+  "result": "PASS_WITH_DOCUMENTED_UNVERIFIED_AREAS",
+  "baseline": {
+    "mavenVerifyExitCode": 0,
+    "tests": 82,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log": ".local/review-2026-11-02/verify-baseline.log"
+  },
+  "redRegression": {
+    "oldJarSixJvm": {
+      "exitCode": 1,
+      "result": "FAIL",
+      "failure": "User.createdAt: timestamp outside this validation run UTC window",
+      "jvmTimezone": "Asia/Shanghai",
+      "evidence": ".local/phase1c-20261102T133701Z-1bff39/evidence.json"
+    },
+    "mvcProtocolErrors": {
+      "exitCode": 1,
+      "tests": 3,
+      "failures": 3,
+      "log": ".local/review-2026-11-02/http-errors-before-fix.log"
+    }
+  },
+  "timezoneProbe": [
+    "Read-only Connector/J 9.7.0 + real MySQL probe, 2026-11-02.",
+    "SQL: SELECT CAST('2026-11-02 01:02:03.123456' AS DATETIME(6)) value, CAST(? AS DATETIME(6)) old_write, CAST(? AS DATETIME(6)) new_write",
+    "Input parameters: Timestamp.valueOf(LocalDateTime.parse(\"2026-11-02T01:02:03.123456\")) and the LocalDateTime value itself.",
+    "Connection: inventory configured JDBC URL (connectionTimeZone=UTC), existing application principal. Credentials omitted. No database writes.",
+    "zone=UTC db=2026-11-02 01:02:03.123456 oldRead=2026-11-02T01:02:03.123456Z newRead=2026-11-02T01:02:03.123456Z oldWrite=2026-11-02 01:02:03.123456 newWrite=2026-11-02 01:02:03.123456",
+    "zone=Asia/Shanghai db=2026-11-02 01:02:03.123456 oldRead=2026-11-02T09:02:03.123456Z newRead=2026-11-02T01:02:03.123456Z oldWrite=2026-11-01 17:02:03.123456 newWrite=2026-11-02 01:02:03.123456",
+    "Process exit code: 0 for each probe.",
+    "Source: .local/TimezoneProbe.java"
+  ],
+  "finalMavenVerify": {
+    "command": ".\\mvnw.cmd -B -ntp verify",
+    "enabledDatabaseEnvPrefixes": [
+      "USER",
+      "PRODUCT",
+      "INVENTORY",
+      "CART",
+      "ORDER",
+      "PAYMENT"
+    ],
+    "exitCode": 0,
+    "totals": {
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "realMysqlTests": 29,
+    "modules": {
+      "service-support": {
+        "totals": {
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          {
+            "suite": "local.ms.support.ErrorsTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.support.ProductClientTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.support.SecurityTest",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "user-service": {
+        "totals": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          {
+            "suite": "local.ms.user.UserMysqlTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.user.UsersTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "product-service": {
+        "totals": {
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          {
+            "suite": "local.ms.product.ProductMysqlTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.product.ProductsTest",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "inventory-service": {
+        "totals": {
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          {
+            "suite": "local.ms.inventory.InventoryCommandsTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.inventory.InventoryMysqlTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.inventory.InventoryTest",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "cart-service": {
+        "totals": {
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          {
+            "suite": "local.ms.cart.CartCommandsTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.cart.CartMysqlTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.cart.CartsTest",
+            "tests": 15,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "order-service": {
+        "totals": {
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          {
+            "suite": "local.ms.order.OrderHttpTest",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.order.OrderMysqlTest",
+            "tests": 12,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.order.OrdersTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "payment-service": {
+        "totals": {
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          {
+            "suite": "local.ms.payment.PaymentSimulationTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.payment.PaymentsMysqlTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "suite": "local.ms.payment.PaymentsTest",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      }
+    },
+    "log": ".local/review-2026-11-02/verify-final.log"
+  },
+  "jars": {
+    "user-service": {
+      "path": "user-service/target/user-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "a416b1f214ffb3e3aff3717e6e03e797e00c7e81c23015ccf25185a04fa97ac6"
+    },
+    "product-service": {
+      "path": "product-service/target/product-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "afed0feda8070b622da7e37d326fdcd8a1b01aa7e8beff713b0a071acd02c49c"
+    },
+    "inventory-service": {
+      "path": "inventory-service/target/inventory-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "d5ccfba93669a22fe35a9ff05b3ac9bf7db1263a990fdd31d05db0f4cba6c3d8"
+    },
+    "cart-service": {
+      "path": "cart-service/target/cart-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "d752142a5f11b6ebdf74edb8d2925e9b17933f641ad5195c1e7ec5ae2fb4c258"
+    },
+    "order-service": {
+      "path": "order-service/target/order-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "42afa3ccf39a93afc011716a5685b99a54d2b8741e6c7b218072021e1e976ccb"
+    },
+    "payment-service": {
+      "path": "payment-service/target/payment-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "29cddb6685f7943f82a9169698ed7decbbf005ce47085f546c8260cb567a2711"
+    }
+  },
+  "finalSixJvmSmoke": {
+    "command": "python -u scripts/smoke-six-services.py --env-file .env --mysql-client 'C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe' --java-home D:/JDK/JDK21 --jvm-timezone Asia/Shanghai",
+    "exitCode": 0,
+    "result": "PASS",
+    "completedUtc": "2026-11-02T13:42:55.393+00:00",
+    "jvmTimezone": "Asia/Shanghai",
+    "checkCount": 22,
+    "httpRequestCount": 470,
+    "correlatedRequestLogLines": 460,
+    "checks": [
+      {
+        "check": "Pre-created local schemas, filtered service environments, packaged JARs and JDK21 verified",
+        "result": "PASS",
+        "mysqlVersion": "8.0.44",
+        "databaseEndpoints": {
+          "user": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_user"
+          },
+          "product": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_product"
+          },
+          "inventory": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_inventory"
+          },
+          "cart": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_cart"
+          },
+          "order": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_order"
+          },
+          "payment": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_payment"
+          }
+        }
+      },
+      {
+        "check": "Six independent Spring Boot JVMs healthy against six existing local MySQL schemas",
+        "result": "PASS",
+        "ports": {
+          "user": 53348,
+          "product": 53349,
+          "inventory": 53350,
+          "cart": 53351,
+          "order": 53352,
+          "payment": 53353
+        },
+        "pids": {
+          "user": 22516,
+          "product": 29040,
+          "inventory": 22440,
+          "cart": 16244,
+          "order": 6428,
+          "payment": 4848
+        }
+      },
+      {
+        "check": "Six successful Flyway V1/V2 histories and all runtime/migration cross-schema reads rejected",
+        "result": "PASS"
+      },
+      {
+        "check": "Order user authentication and Payment internal caller restrictions",
+        "result": "PASS"
+      },
+      {
+        "check": "Unsupported content type, method and Accept return 415/405/406 JSON errors; 405 retains Allow",
+        "result": "PASS"
+      },
+      {
+        "check": "Business timestamps remain in the actual UTC run window and reservation expiry matches Order",
+        "result": "PASS",
+        "jvmTimezone": "Asia/Shanghai",
+        "orderId": "3bd8f546-bb1e-4a42-a1e3-3ace737716df",
+        "expiresAt": "2026-11-02T13:55:37.678134Z"
+      },
+      {
+        "check": "Register/login Product Cart Order reserve Payment confirm/query use real HTTP; frozen price/items survive Product and Cart changes",
+        "result": "PASS",
+        "orderId": "3bd8f546-bb1e-4a42-a1e3-3ace737716df",
+        "paymentId": "bc67b1dc-5544-4323-b734-c2556042865b",
+        "productId": "1ac07c21-50e6-4ad6-9a5d-fa597d180080",
+        "cartCleanupPreservedEditedItem": true
+      },
+      {
+        "check": "Concurrent same-key creates reuse one Order; same/different pay keys reuse one persistent Payment and one stock confirmation",
+        "result": "PASS",
+        "orderId": "868149f0-9b28-4b86-bf07-d62045d01443"
+      },
+      {
+        "check": "Concurrent orders cannot oversell; insufficient stock compensates; cancel closes payment before release and late payment is fenced",
+        "result": "PASS",
+        "orderIds": [
+          "5f1174b7-0609-454d-8a3e-0b4ffff3922a",
+          "31f5f619-b0e0-46f0-a003-5d53f52d8a39"
+        ]
+      },
+      {
+        "check": "Stale Cart creates fail without stock; creation queries current authoritative Product price/version and rejects newly OFF_SALE products",
+        "result": "PASS",
+        "staleOrderId": "8fce6a13-d094-438b-ba19-3bfd35093731",
+        "changedPriceOrderId": "c2448950-a518-450e-a09c-2feaf67af1e8",
+        "offSaleOrderId": "7066ebba-5674-4d72-9e41-b9d495331b6f"
+      },
+      {
+        "check": "Multi-item Order real Inventory reserve rolls back all stock when one line is insufficient",
+        "result": "PASS",
+        "orderId": "01b96150-8a44-4564-9437-7ae8e4b64c80"
+      },
+      {
+        "check": "Concurrent pay/cancel settles only PAID+SUCCESS+CONFIRMED or CANCELLED+CLOSED+RELEASED",
+        "result": "PASS",
+        "orderId": "83abe4ee-f811-4dcf-a70d-37e1b2e4ff5b",
+        "finalStatus": "CANCELLED",
+        "commandHttpStatuses": [
+          409,
+          200
+        ]
+      },
+      {
+        "check": "Deterministic FAILED payment persists across configuration/restart; reservation releases exactly once",
+        "result": "PASS",
+        "orderId": "31a1dd97-1584-42b4-912b-e86dcf39dcab"
+      },
+      {
+        "check": "PROCESSING preserves RESERVED Inventory; durable planned outcome/resolveAt survives Payment restart",
+        "result": "PASS",
+        "orderId": "7d10813c-5810-47fc-a154-03265b767629"
+      },
+      {
+        "check": "Disabled users receive 403 on new Order/pay while previously accepted Payment reconciles independently",
+        "result": "PASS",
+        "orderId": "4e30bc1b-053b-47a5-83da-bba57a0d74c8"
+      },
+      {
+        "check": "Actual Order HTTP read timeout after real Payment SUCCESS leaves UNKNOWN and Inventory RESERVED",
+        "result": "PASS",
+        "orderId": "e296b073-ec89-467b-a5b3-c20a20187bc4",
+        "backendPaymentId": "e1fca2aa-a95d-40bb-8904-e89efdc029cf"
+      },
+      {
+        "check": "HTTP response-loss reconciliation converges to PAID without duplicate Payment",
+        "result": "PASS",
+        "orderId": "e296b073-ec89-467b-a5b3-c20a20187bc4"
+      },
+      {
+        "check": "Payment outage keeps UNKNOWN/RESERVED; Order and Payment restart recover durable reconciliation work",
+        "result": "PASS",
+        "orderId": "202d2de7-7a47-4ea0-82ba-7e28a9e7acb7"
+      },
+      {
+        "check": "Real Inventory reservation followed by injected Order save rollback compensates through durable close/release tasks",
+        "result": "PASS",
+        "orderId": "af95f1c7-902b-44e0-83b5-b557bd85e37d"
+      },
+      {
+        "check": "Order/Payment restart preserves paid identities, terminal states and inventory confirmation",
+        "result": "PASS"
+      },
+      {
+        "check": "Order and Payment each independently start healthy while all five business dependencies are offline",
+        "result": "PASS",
+        "applications": [
+          {
+            "service": "order",
+            "pid": 20580,
+            "otherBusinessJvms": 0
+          },
+          {
+            "service": "payment",
+            "pid": 3128,
+            "otherBusinessJvms": 0
+          }
+        ]
+      },
+      {
+        "check": "Only validation JVMs stopped; existing local MySQL listeners remain available; actual trace correlation verified",
+        "result": "PASS"
+      }
+    ],
+    "experiments": [
+      {
+        "experimentId": "phase1c-failed-payment-6379fd2b",
+        "targetService": "payment",
+        "severity": "fixed FAILED outcome, only local profile",
+        "abnormalStartUtc": "2026-11-02T13:41:02.228+00:00",
+        "normalStartUtc": "2026-11-02T13:40:08.518+00:00",
+        "normalEndUtc": "2026-11-02T13:41:02.228+00:00",
+        "normalWindow": "Shared observed baseline before the first explicit fault; no detector evaluation",
+        "abnormalEndUtc": "2026-11-02T13:41:13.254+00:00",
+        "recovery": "Restarted Payment with default SUCCESS; historical FAILED retained",
+        "recoveredUtc": "2026-11-02T13:41:13.254+00:00"
+      },
+      {
+        "experimentId": "phase1c-processing-restart-51a3b1ea",
+        "targetService": "payment",
+        "severity": "10-second planned completion; restarted before resolveAt",
+        "abnormalStartUtc": "2026-11-02T13:41:13.254+00:00",
+        "normalStartUtc": "2026-11-02T13:40:08.518+00:00",
+        "normalEndUtc": "2026-11-02T13:41:02.228+00:00",
+        "normalWindow": "Shared observed baseline before the first explicit fault; no detector evaluation",
+        "abnormalEndUtc": "2026-11-02T13:41:38.403+00:00",
+        "recovery": "Same persistent payment settled SUCCESS after restart despite different default; default restored",
+        "recoveredUtc": "2026-11-02T13:41:38.403+00:00"
+      },
+      {
+        "experimentId": "phase1c-disabled-user-reconcile-7eb2d06f",
+        "targetService": "order",
+        "severity": "User disabled after accepted persistent delayed payment",
+        "abnormalStartUtc": "2026-11-02T13:41:38.403+00:00",
+        "normalStartUtc": "2026-11-02T13:40:08.518+00:00",
+        "normalEndUtc": "2026-11-02T13:41:02.228+00:00",
+        "normalWindow": "Shared observed baseline before the first explicit fault; no detector evaluation",
+        "abnormalEndUtc": "2026-11-02T13:42:03.585+00:00",
+        "recovery": "Accepted payment reconciled without user authorization; User re-enabled and Payment defaults restored",
+        "recoveredUtc": "2026-11-02T13:42:03.585+00:00"
+      },
+      {
+        "experimentId": "phase1c-response-timeout-6889b203",
+        "targetService": "order",
+        "severity": "Loopback proxy delays complete real Payment response by 5s; gate bounded at 12s",
+        "abnormalStartUtc": "2026-11-02T13:42:04.242+00:00",
+        "normalStartUtc": "2026-11-02T13:40:08.518+00:00",
+        "normalEndUtc": "2026-11-02T13:41:02.228+00:00",
+        "normalWindow": "Shared observed baseline before the first explicit fault; no detector evaluation",
+        "proxyPort": 53354,
+        "abnormalEndUtc": "2026-11-02T13:42:08.564+00:00",
+        "recovery": "Delay gate cleared; durable reconciliation queried real SUCCESS and confirmed stock",
+        "recoveredUtc": "2026-11-02T13:42:08.564+00:00"
+      },
+      {
+        "experimentId": "phase1c-payment-outage-6316c802",
+        "targetService": "payment",
+        "severity": "Only test-owned Payment JVM stopped; MySQL continues",
+        "abnormalStartUtc": "2026-11-02T13:42:09.180+00:00",
+        "normalStartUtc": "2026-11-02T13:40:08.518+00:00",
+        "normalEndUtc": "2026-11-02T13:41:02.228+00:00",
+        "normalWindow": "Shared observed baseline before the first explicit fault; no detector evaluation",
+        "abnormalEndUtc": "2026-11-02T13:42:22.218+00:00",
+        "recovery": "Order restarted with durable tasks; Payment restarted; stock confirmed once",
+        "recoveredUtc": "2026-11-02T13:42:22.218+00:00"
+      },
+      {
+        "experimentId": "phase1c-reserve-save-rollback-68750548",
+        "targetService": "order",
+        "severity": "One explicitly opted-in local persistence rollback after real Inventory reserve",
+        "abnormalStartUtc": "2026-11-02T13:42:22.218+00:00",
+        "normalStartUtc": "2026-11-02T13:40:08.518+00:00",
+        "normalEndUtc": "2026-11-02T13:41:02.228+00:00",
+        "normalWindow": "Shared observed baseline before the first explicit fault; no detector evaluation",
+        "abnormalEndUtc": "2026-11-02T13:42:37.881+00:00",
+        "recovery": "New persisted compensation intent closed Payment and released reservation; opt-in disabled",
+        "recoveredUtc": "2026-11-02T13:42:37.881+00:00"
+      }
+    ],
+    "evidence": ".local/phase1c-20261102T134008Z-b9a790/evidence.json",
+    "evidenceSha256": "21370548caf09dc6b8c432e0696dbcb21a5cf779ae1a7f342c1ecdb530410789",
+    "console": ".local/review-2026-11-02/smoke-final.log"
+  },
+  "traceEvidence": "Actual request/traceparent log correlation only; no OTel/Jaeger span export",
+  "databaseEffects": "No schema, migration, ownership or historical-row rewrite. Random test business data retained.",
+  "contractEffects": "UTC meaning restored; unsupported HTTP method/content type/Accept now 405/415/406 VALIDATION_ERROR; no business fields or states changed.",
+  "unverified": [
+    "Compose/Docker/Testcontainers",
+    "clean-schema V1/V2 and checksum rejection in this run",
+    "MySQL server restart",
+    "IDEA GUI",
+    "full B-RACE matrix and real 15-minute expiry/SUCCESS race",
+    "sustained load and large-backlog HTTP recovery",
+    "Prometheus/OTel",
+    "Flask anomaly detection/pytest",
+    "Vue lint/build",
+    "independent OpenAPI delivery"
+  ],
+  "remainingRisk": "Legacy reservations created by non-UTC JVMs may need read-only reconciliation against original Order expiry; no automatic rewriting.",
+  "nextSmallTask": "Real HTTP payment expiry versus SUCCESS race regression"
+}

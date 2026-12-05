@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 5s
+
+rule_files: [rules.yml]
+scrape_configs:
+  - job_name: business
+    metrics_path: /actuator/prometheus
+    honor_labels: true
+    static_configs:
+      - targets: ['user-service:8081']
+        labels: {service_name: user-service}
+      - targets: ['product-service:8082']
+        labels: {service_name: product-service}
+      - targets: ['inventory-service:8083']
+        labels: {service_name: inventory-service}
+      - targets: ['cart-service:8084']
+        labels: {service_name: cart-service}
+      - targets: ['order-service:8085']
+        labels: {service_name: order-service}
+      - targets: ['payment-service:8086']
+        labels: {service_name: payment-service}

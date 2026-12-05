@@ -1,0 +1,191 @@
+name: six-business-observability
+
+x-app: &app
+  depends_on:
+    mysql:
+      condition: service_healthy
+  logging:
+    driver: json-file
+    options: {max-size: "8m", max-file: "3"}
+  secrets: [jwt_public]
+
+x-build: &build
+  context: .
+  dockerfile: infrastructure/business.Dockerfile
+
+x-app-env: &app-env
+  BIND_ADDRESS: 0.0.0.0
+  JWT_PUBLIC_KEY_PATH: /run/secrets/jwt_public
+  JWT_KID: compose-local
+  APP_ENVIRONMENT: local
+  ORDER_SERVICE_TOKEN: ${ORDER_SERVICE_TOKEN:?generate the private Compose env first}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_TRACES_EXPORTER: otlp
+  OTEL_TRACES_SAMPLER: parentbased_always_on
+  OTEL_METRICS_EXPORTER: none
+  OTEL_LOGS_EXPORTER: none
+  OTEL_PROPAGATORS: tracecontext
+  OTEL_INSTRUMENTATION_JDBC_QUERY_SANITIZATION_ENABLED: 'true'
+
+services:
+  mysql:
+    image: mysql:8.4@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902
+    command: ["--partial-revokes=ON"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${OBS_MYSQL_ROOT_PASSWORD:?generate the private Compose env first}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD:?generate the private Compose env first}
+      USER_MIGRATION_PASSWORD: ${USER_MIGRATION_PASSWORD:?generate the private Compose env first}
+      PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD:?generate the private Compose env first}
+      PRODUCT_MIGRATION_PASSWORD: ${PRODUCT_MIGRATION_PASSWORD:?generate the private Compose env first}
+      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?generate the private Compose env first}
+      INVENTORY_MIGRATION_PASSWORD: ${INVENTORY_MIGRATION_PASSWORD:?generate the private Compose env first}
+      CART_DB_PASSWORD: ${CART_DB_PASSWORD:?generate the private Compose env first}
+      CART_MIGRATION_PASSWORD: ${CART_MIGRATION_PASSWORD:?generate the private Compose env first}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:?generate the private Compose env first}
+      ORDER_MIGRATION_PASSWORD: ${ORDER_MIGRATION_PASSWORD:?generate the private Compose env first}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?generate the private Compose env first}
+      PAYMENT_MIGRATION_PASSWORD: ${PAYMENT_MIGRATION_PASSWORD:?generate the private Compose env first}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infrastructure/mysql/init.sh:/docker-entrypoint-initdb.d/01-six-schemas.sh:ro
+    healthcheck:
+      # Force TCP: the temporary initialization server only listens on its socket.
+      test: ["CMD", "mysqladmin", "ping", "--protocol=tcp", "--host=127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  user-service:
+    <<: *app
+    build:
+      <<: *build
+      args: {SERVICE: user-service, JAR_ROOT: "${OBS_JAR_ROOT:-.}"}
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: user-service
+      USER_DB_URL: "jdbc:mysql://mysql:3306/ms_user?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&connectTimeout=1000&socketTimeout=2000&allowPublicKeyRetrieval=true&useSSL=false"
+      USER_DB_USER: user_app
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD:?generate the private Compose env first}
+      USER_MIGRATION_USER: user_migrate
+      USER_MIGRATION_PASSWORD: ${USER_MIGRATION_PASSWORD:?generate the private Compose env first}
+      JWT_PRIVATE_KEY_PATH: /run/secrets/jwt_private
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?generate the private Compose env first}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?generate the private Compose env first}
+    secrets: [jwt_public, jwt_private]
+    ports: ["127.0.0.1:${USER_HOST_PORT:-18081}:8081"]
+
+  product-service:
+    <<: *app
+    build:
+      <<: *build
+      args: {SERVICE: product-service, JAR_ROOT: "${OBS_JAR_ROOT:-.}"}
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: product-service
+      PRODUCT_DB_URL: "jdbc:mysql://mysql:3306/ms_product?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&connectTimeout=1000&socketTimeout=2000&allowPublicKeyRetrieval=true&useSSL=false"
+      PRODUCT_DB_USER: product_app
+      PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD:?generate the private Compose env first}
+      PRODUCT_MIGRATION_USER: product_migrate
+      PRODUCT_MIGRATION_PASSWORD: ${PRODUCT_MIGRATION_PASSWORD:?generate the private Compose env first}
+      CART_SERVICE_TOKEN: ${CART_SERVICE_TOKEN:?generate the private Compose env first}
+      INVENTORY_SERVICE_TOKEN: ${INVENTORY_SERVICE_TOKEN:?generate the private Compose env first}
+    ports: ["127.0.0.1:${PRODUCT_HOST_PORT:-18082}:8082"]
+
+  inventory-service:
+    <<: *app
+    build:
+      <<: *build
+      args: {SERVICE: inventory-service, JAR_ROOT: "${OBS_JAR_ROOT:-.}"}
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: inventory-service
+      INVENTORY_DB_URL: "jdbc:mysql://mysql:3306/ms_inventory?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&connectTimeout=1000&socketTimeout=2000&allowPublicKeyRetrieval=true&useSSL=false"
+      INVENTORY_DB_USER: inventory_app
+      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?generate the private Compose env first}
+      INVENTORY_MIGRATION_USER: inventory_migrate
+      INVENTORY_MIGRATION_PASSWORD: ${INVENTORY_MIGRATION_PASSWORD:?generate the private Compose env first}
+      INVENTORY_SERVICE_TOKEN: ${INVENTORY_SERVICE_TOKEN:?generate the private Compose env first}
+      PRODUCT_BASE_URL: http://product-service:8082
+    ports: ["127.0.0.1:${INVENTORY_HOST_PORT:-18083}:8083"]
+
+  cart-service:
+    <<: *app
+    build:
+      <<: *build
+      args: {SERVICE: cart-service, JAR_ROOT: "${OBS_JAR_ROOT:-.}"}
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: cart-service
+      CART_DB_URL: "jdbc:mysql://mysql:3306/ms_cart?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&connectTimeout=1000&socketTimeout=2000&allowPublicKeyRetrieval=true&useSSL=false"
+      CART_DB_USER: cart_app
+      CART_DB_PASSWORD: ${CART_DB_PASSWORD:?generate the private Compose env first}
+      CART_MIGRATION_USER: cart_migrate
+      CART_MIGRATION_PASSWORD: ${CART_MIGRATION_PASSWORD:?generate the private Compose env first}
+      CART_SERVICE_TOKEN: ${CART_SERVICE_TOKEN:?generate the private Compose env first}
+      PRODUCT_BASE_URL: http://product-service:8082
+    ports: ["127.0.0.1:${CART_HOST_PORT:-18084}:8084"]
+
+  order-service:
+    <<: *app
+    build:
+      <<: *build
+      args: {SERVICE: order-service, JAR_ROOT: "${OBS_JAR_ROOT:-.}"}
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: order-service
+      ORDER_DB_URL: "jdbc:mysql://mysql:3306/ms_order?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&connectTimeout=1000&socketTimeout=2000&allowPublicKeyRetrieval=true&useSSL=false"
+      ORDER_DB_USER: order_app
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:?generate the private Compose env first}
+      ORDER_MIGRATION_USER: order_migrate
+      ORDER_MIGRATION_PASSWORD: ${ORDER_MIGRATION_PASSWORD:?generate the private Compose env first}
+      USER_BASE_URL: http://user-service:8081
+      PRODUCT_BASE_URL: http://product-service:8082
+      INVENTORY_BASE_URL: http://inventory-service:8083
+      CART_BASE_URL: http://cart-service:8084
+      PAYMENT_BASE_URL: http://payment-service:8086
+    ports: ["127.0.0.1:${ORDER_HOST_PORT:-18085}:8085"]
+
+  payment-service:
+    <<: *app
+    build:
+      <<: *build
+      args: {SERVICE: payment-service, JAR_ROOT: "${OBS_JAR_ROOT:-.}"}
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: payment-service
+      PAYMENT_DB_URL: "jdbc:mysql://mysql:3306/ms_payment?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&connectTimeout=1000&socketTimeout=2000&allowPublicKeyRetrieval=true&useSSL=false"
+      PAYMENT_DB_USER: payment_app
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?generate the private Compose env first}
+      PAYMENT_MIGRATION_USER: payment_migrate
+      PAYMENT_MIGRATION_PASSWORD: ${PAYMENT_MIGRATION_PASSWORD:?generate the private Compose env first}
+
+  prometheus:
+    image: prom/prometheus:v3.13.3@sha256:6976aa8a60fec930796ce5772b8d12da7a318a5daa8d40d69c5c7819a05eeed7
+    ports: ["127.0.0.1:${PROMETHEUS_HOST_PORT:-9090}:9090"]
+    volumes:
+      - ./infrastructure/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=2d
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    environment:
+      JAEGER_BIND_ADDRESS: 0.0.0.0
+    ports: ["127.0.0.1:${JAEGER_UI_HOST_PORT:-16686}:16686"]
+    volumes:
+      - ./infrastructure/jaeger/config.yml:/etc/jaeger/business.yml:ro
+    command: ["--config", "/etc/jaeger/business.yml"]
+
+secrets:
+  jwt_public:
+    file: ./.local/observability-compose/public.pem
+  jwt_private:
+    file: ./.local/observability-compose/private.pem
+
+volumes:
+  mysql-data:
+  prometheus-data:

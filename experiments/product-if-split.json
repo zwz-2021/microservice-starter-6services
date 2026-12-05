@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "description": "Product offline prototype. Each segment owns (startUtc, endUtc]. Manifest digests use UTF-8 with LF; gzip digests cover file bytes.",
+  "batches": [
+    {
+      "runId": "phase35-product-20261129t120429z",
+      "manifestSha256": "2f0703600a8188ab92ef243f61491e5ed99038350966a6937a51404d108f640c",
+      "segments": [
+        {
+          "role": "fit",
+          "startUtc": "2026-11-29T12:05:24.941000Z",
+          "endUtc": "2026-11-29T12:44:44.932190Z"
+        }
+      ],
+      "productProcessStartedUtc": "2026-11-29T12:04:53.755796761Z",
+      "exclusions": [
+        {
+          "reason": "STARTUP_WARMUP",
+          "startUtc": "2026-11-29T12:05:24.941000Z",
+          "endUtc": "2026-11-29T12:06:53.755797Z"
+        }
+      ]
+    },
+    {
+      "runId": "phase36-product-20261129t1258z",
+      "manifestSha256": "8d0df75f7d5441433d90a0a1416702f1cc2fe381268e6cb3a6fd51adbdf976f0",
+      "segments": [
+        {
+          "role": "calibration",
+          "startUtc": "2026-11-29T13:00:39.941000Z",
+          "endUtc": "2026-11-29T13:08:55.109066Z"
+        },
+        {
+          "role": "release_validation",
+          "startUtc": "2026-11-29T13:08:55.109066Z",
+          "endUtc": "2026-11-29T13:16:55.129410Z"
+        }
+      ],
+      "productProcessStartedUtc": "2026-11-29T12:58:18.600346829Z",
+      "exclusions": [
+        {
+          "reason": "STARTUP_WARMUP",
+          "startUtc": "2026-11-29T13:00:39.941000Z",
+          "endUtc": "2026-11-29T13:00:54.992171Z"
+        }
+      ]
+    },
+    {
+      "runId": "phase34-startup-20261129t114313z",
+      "manifestSha256": "6aef5e8f416831b8cf43ed7b194a0443a5b76106f3a24264106a26d2b998639e",
+      "segments": [
+        {
+          "role": "excluded",
+          "startUtc": "2026-11-29T11:43:54.941000Z",
+          "endUtc": "2026-11-29T11:49:05Z",
+          "reason": "STARTUP_BATCH"
+        }
+      ]
+    },
+    {
+      "runId": "phase33-20261129t110429z",
+      "manifestSha256": "7b7fdbfd2d73ca64d17c6cffc6f3bab764062bbec43d536a8fa1f17830534b62",
+      "segments": [
+        {
+          "role": "test",
+          "startUtc": "2026-11-29T11:06:33.171130Z",
+          "endUtc": "2026-11-29T11:18:33Z"
+        }
+      ],
+      "productProcessStartedUtc": "2026-11-29T11:04:48.319907087Z",
+      "exclusions": [
+        {
+          "reason": "STARTUP_WARMUP",
+          "startUtc": "2026-11-29T11:06:33.171130Z",
+          "endUtc": "2026-11-29T11:06:48.319908Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "runId": "phase34-startup-20261129t114313z",
+  "services": [
+    "user-service",
+    "product-service",
+    "inventory-service",
+    "cart-service",
+    "order-service",
+    "payment-service"
+  ],
+  "startUtc": "2026-11-29T11:43:54.941000Z",
+  "endUtc": "2026-11-29T11:49:05Z",
+  "reviewedUtc": "2026-11-29T11:49:29.777443Z",
+  "loads": [],
+  "faults": [],
+  "recoveries": [],
+  "scenario": "Staged service startup. Product was started after the other five targets. No load or fault-injection labels.",
+  "schemaVersion": 1,
+  "cadenceSeconds": 15,
+  "windowSeconds": 120,
+  "maturitySeconds": 180,
+  "fill": "previous",
+  "summary": {
+    "rounds": 20,
+    "platformFaults": 0,
+    "queryGaps": 0,
+    "recordingGaps": 2,
+    "repeatedOrOldEvaluations": 1,
+    "byService": {
+      "user-service": {
+        "windows": 19,
+        "scrapeReady": 12,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 19
+      },
+      "product-service": {
+        "windows": 19,
+        "scrapeReady": 5,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 1,
+        "unknownRequestCount": 18
+      },
+      "inventory-service": {
+        "windows": 19,
+        "scrapeReady": 11,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 19
+      },
+      "cart-service": {
+        "windows": 19,
+        "scrapeReady": 12,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 19
+      },
+      "order-service": {
+        "windows": 19,
+        "scrapeReady": 11,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 19
+      },
+      "payment-service": {
+        "windows": 19,
+        "scrapeReady": 11,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 19
+      }
+    },
+    "byLoad": {
+      "unlabelled": {
+        "windows": 114,
+        "scrapeReady": 62,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 1,
+        "unknownRequestCount": 113
+      }
+    },
+    "byLoadService": {
+      "unlabelled": {
+        "user-service": {
+          "windows": 19,
+          "scrapeReady": 12,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 19
+        },
+        "product-service": {
+          "windows": 19,
+          "scrapeReady": 5,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 1,
+          "unknownRequestCount": 18
+        },
+        "inventory-service": {
+          "windows": 19,
+          "scrapeReady": 11,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 19
+        },
+        "cart-service": {
+          "windows": 19,
+          "scrapeReady": 12,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 19
+        },
+        "order-service": {
+          "windows": 19,
+          "scrapeReady": 11,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 19
+        },
+        "payment-service": {
+          "windows": 19,
+          "scrapeReady": 11,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 19
+        }
+      }
+    }
+  },
+  "sha256": {
+    "evidence.jsonl.gz": "0fae76967efe161d87a492ee006f19f3a5da4e94db83f93c83886e7ebffc1d84",
+    "samples.jsonl.gz": "c6b352cd7a3bde76bac29dd859e781810ce2a9304839fa7c4a3ffe6f723fb043"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "result": "PASS",
+  "timeUtc": "2026-10-15T14:39:21.206401+00:00",
+  "mysqlVersion": "8.0.44",
+  "databasePort": 3306,
+  "checks": [
+    {
+      "check": "RSA-3072 key pair and filtered IDEA environment match .env",
+      "result": "PASS"
+    },
+    {
+      "check": "Two independent JVMs healthy on localhost 8081/8082",
+      "result": "PASS",
+      "pids": {
+        "user": 29608,
+        "product": 18444
+      }
+    },
+    {
+      "check": "MySQL 8.0.44 Flyway V1/V2 applied in separate schemas",
+      "result": "PASS"
+    },
+    {
+      "check": "Four account ownership boundaries and runtime DDL rejection verified",
+      "result": "PASS"
+    },
+    {
+      "check": "Persistent local admin login, JWT, identity and internal service credential",
+      "result": "PASS"
+    },
+    {
+      "check": "Product public query, local JWT validation and rejection cases without sample rows",
+      "result": "PASS"
+    },
+    {
+      "check": "MySQL 8.0.44 actually enforces product price CHECK",
+      "result": "PASS"
+    },
+    {
+      "check": "Service restart preserves admin identity and validates migrations again",
+      "result": "PASS"
+    },
+    {
+      "check": "Development data clean: one real local admin, zero sample users/products/idempotency rows",
+      "result": "PASS"
+    },
+    {
+      "check": "Validation JVMs stopped; existing local MySQL 3306 remains running",
+      "result": "PASS"
+    }
+  ]
+}

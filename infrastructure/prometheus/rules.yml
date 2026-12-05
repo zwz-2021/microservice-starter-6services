@@ -1,0 +1,43 @@
+groups:
+  - name: six-business-services
+    rules:
+      - record: business:up
+        expr: min by (service_name) (up{job="business"})
+      - alert: BusinessServiceUnavailable
+        expr: up{job="business"} == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Prometheus cannot scrape {{ $labels.service_name }}'
+      - record: business:qps
+        expr: |
+          sum by (service_name) (rate(http_server_requests_seconds_count{job="business"}[2m]))
+          and on (service_name) (business:up == 1)
+      - record: business:errors_5xx_per_second
+        # A successful HTTP baseline with no 5xx family has zero errors.
+        # A failed scrape instead removes the feature (and sets business:up=0).
+        expr: |
+          (sum by (service_name) (rate(http_server_requests_seconds_count{job="business",status=~"5.."}[2m]))
+           or on (service_name) (0 * business:qps))
+          and on (service_name) (business:up == 1)
+      - record: business:error_ratio
+        expr: business:errors_5xx_per_second / (business:qps > 0)
+      - record: business:latency_mean_seconds
+        expr: |
+          sum by (service_name) (rate(http_server_requests_seconds_sum{job="business"}[2m]))
+          / (business:qps > 0)
+      - record: business:latency_p95_seconds
+        expr: |
+          histogram_quantile(0.95, sum by (service_name, le)
+            (rate(http_server_requests_seconds_bucket{job="business"}[2m])))
+          and on (service_name) (business:qps > 0)
+      - record: business:cpu_ratio
+        expr: |
+          max by (service_name) (process_cpu_usage{job="business"} >= 0)
+          and on (service_name) (business:up == 1)
+      - record: business:jvm_heap_ratio
+        # Used bytes include all heap pools. Some pools report an undefined max (-1).
+        expr: |
+          (sum by (service_name) (jvm_memory_used_bytes{job="business",area="heap"})
+           / sum by (service_name) (jvm_memory_max_bytes{job="business",area="heap"} > 0))
+          and on (service_name) (business:up == 1)

@@ -1,0 +1,423 @@
+{
+  "dateLocal": "2026-10-23",
+  "scope": "Phase 1-B Inventory/Cart; four business services, no Order/Payment",
+  "mavenVerify": {
+    "command": ".\\mvnw.cmd -B -ntp verify",
+    "exitCode": 0,
+    "passedDefaultTests": 42,
+    "optionalMysqlTestsSkippedHere": 6,
+    "log": ".local/phase1b-verify-final.log"
+  },
+  "mysqlTests": {
+    "command": ".\\mvnw.cmd -B -ntp -pl inventory-service -am test",
+    "environment": "INVENTORY_IT_DB_URL/USER/PASSWORD set from corresponding ignored INVENTORY_DB_* values",
+    "exitCode": 0,
+    "distinctAdditionalTestsPassed": 6,
+    "log": ".local/phase1b-mysql-tests.log"
+  },
+  "latestSurefireSuites": [
+    {
+      "suite": "local.ms.support.ProductClientTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "local.ms.support.SecurityTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "local.ms.user.UsersTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "local.ms.product.ProductsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "local.ms.inventory.InventoryCommandsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "local.ms.inventory.InventoryMysqlTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "local.ms.inventory.InventoryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "local.ms.cart.CartCommandsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "local.ms.cart.CartsTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "distinctTestsPassed": 48,
+  "smokeCommand": "python -u scripts/smoke-four-services.py --env-file .env --mysql-client 'C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe' --java-home D:/JDK/JDK21",
+  "freshMigrationRun": {
+    "result": "PASS",
+    "timeUtc": "2026-10-23T05:04:39.732617+00:00",
+    "scope": "Four business JVMs and existing local MySQL; no Order/Payment implementation",
+    "retainedBusinessTestData": true,
+    "checks": [
+      {
+        "check": "Pre-created local schemas, filtered service environments, packaged JARs and JDK21 verified",
+        "result": "PASS",
+        "mysqlVersion": "8.0.44",
+        "databaseEndpoints": {
+          "user": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_user"
+          },
+          "product": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_product"
+          },
+          "inventory": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_inventory"
+          },
+          "cart": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_cart"
+          }
+        }
+      },
+      {
+        "check": "Fresh Inventory/Cart V1 boot prepared when untouched; existing schema histories preserved",
+        "result": "PASS",
+        "services": [
+          {
+            "service": "inventory",
+            "preparation": "FRESH_V1_OBSERVED",
+            "pid": 32128
+          },
+          {
+            "service": "cart",
+            "preparation": "FRESH_V1_OBSERVED",
+            "pid": 30688
+          }
+        ]
+      },
+      {
+        "check": "Four independently started JVMs healthy",
+        "result": "PASS",
+        "ports": {
+          "user": 61011,
+          "product": 61012,
+          "inventory": 61013,
+          "cart": 61014
+        },
+        "pids": {
+          "user": 25748,
+          "product": 19396,
+          "inventory": 30732,
+          "cart": 32108
+        }
+      },
+      {
+        "check": "Four Flyway V1/V2 schemas: own reads succeed, runtime/migration cross-schema reads and runtime writes denied",
+        "result": "PASS"
+      },
+      {
+        "check": "Inventory/Cart internal APIs reject absent credentials and user JWTs with 401, valid non-Order callers with 403",
+        "result": "PASS"
+      },
+      {
+        "check": "Real User registration/login/JWT and persistent Product create/browse HTTP",
+        "result": "PASS"
+      },
+      {
+        "check": "Inventory real Product existence validation, OFF_SALE initialization, stock ledger, CAS, idempotency and public field boundary",
+        "result": "PASS"
+      },
+      {
+        "check": "Four concurrent same-key Inventory initializations: one 201, three 200, seven units once and one INITIAL ledger row",
+        "result": "PASS",
+        "contenders": 4,
+        "created": 1,
+        "replays": 3,
+        "initialLedgerRows": 1
+      },
+      {
+        "check": "Inventory/Cart start healthy with Product offline; persisted replays succeed, new writes fail without effects, Product restart restores operation",
+        "result": "PASS"
+      },
+      {
+        "check": "Inventory insufficient/uninitialized batches roll back every row; canonical batch replay, order/key fingerprint and batch release verified",
+        "result": "PASS"
+      },
+      {
+        "check": "Sixteen concurrent HTTP reservations for eight units: eight accepted/eight insufficient; confirm/release idempotency, terminal conflicts and conservation",
+        "result": "PASS",
+        "contenders": 16,
+        "workers": 8,
+        "accepted": 8,
+        "insufficient": 8,
+        "finalStock": {
+          "available": 7,
+          "reserved": 0,
+          "sold": 1
+        }
+      },
+      {
+        "check": "Release-before-reserve fence prevents resurrection; new expired reserve rejected; existing expiry retains stock and permits explicit confirmation",
+        "result": "PASS"
+      },
+      {
+        "check": "Four concurrent same-key Cart PATCH commands: four 200 original responses, one version/revision increment",
+        "result": "PASS",
+        "contenders": 4,
+        "successfulResponses": 4,
+        "versionIncrements": 1
+      },
+      {
+        "check": "Cart authenticated CRUD, canonical virtual empty response, stale versions/idempotency and OFF_SALE increase rejection/decrease/delete acceptance",
+        "result": "PASS"
+      },
+      {
+        "check": "Cart snapshot consistency, delete/re-add ABA protection, cleanup order deduplication/replay and concurrent version CAS",
+        "result": "PASS"
+      },
+      {
+        "check": "All four restarted JVMs retain User/Product/Inventory/Cart state and operation deduplication",
+        "result": "PASS",
+        "previousPids": {
+          "user": 25748,
+          "inventory": 28728,
+          "cart": 31868,
+          "product": 25040
+        },
+        "restartedPids": {
+          "user": 6284,
+          "product": 2240,
+          "inventory": 8456,
+          "cart": 6152
+        }
+      },
+      {
+        "check": "Only validation JVMs stopped; existing local MySQL listeners remain available",
+        "result": "PASS"
+      }
+    ],
+    "serviceLogs": [
+      "cart-first.log",
+      "cart-fresh-v1.log",
+      "cart-product-offline.log",
+      "cart-restarted.log",
+      "inventory-first.log",
+      "inventory-fresh-v1.log",
+      "inventory-product-offline.log",
+      "inventory-restarted.log",
+      "product-dependency-recovered.log",
+      "product-first.log",
+      "product-restarted.log",
+      "user-first.log",
+      "user-restarted.log"
+    ]
+  },
+  "existingSchemaRepeatRun": {
+    "exitCode": 0,
+    "result": "PASS",
+    "timeUtc": "2026-10-23T05:06:10.723911+00:00",
+    "scope": "Four business JVMs and existing local MySQL; no Order/Payment implementation",
+    "retainedBusinessTestData": true,
+    "checks": [
+      {
+        "check": "Pre-created local schemas, filtered service environments, packaged JARs and JDK21 verified",
+        "result": "PASS",
+        "mysqlVersion": "8.0.44",
+        "databaseEndpoints": {
+          "user": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_user"
+          },
+          "product": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_product"
+          },
+          "inventory": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_inventory"
+          },
+          "cart": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "schema": "ms_cart"
+          }
+        }
+      },
+      {
+        "check": "Fresh Inventory/Cart V1 boot prepared when untouched; existing schema histories preserved",
+        "result": "PASS",
+        "services": [
+          {
+            "service": "inventory",
+            "preparation": "SKIPPED_EXISTING_HISTORY"
+          },
+          {
+            "service": "cart",
+            "preparation": "SKIPPED_EXISTING_HISTORY"
+          }
+        ]
+      },
+      {
+        "check": "Four independently started JVMs healthy",
+        "result": "PASS",
+        "ports": {
+          "user": 61487,
+          "product": 61488,
+          "inventory": 61489,
+          "cart": 61490
+        },
+        "pids": {
+          "user": 30600,
+          "product": 28996,
+          "inventory": 31740,
+          "cart": 29624
+        }
+      },
+      {
+        "check": "Four Flyway V1/V2 schemas: own reads succeed, runtime/migration cross-schema reads and runtime writes denied",
+        "result": "PASS"
+      },
+      {
+        "check": "Inventory/Cart internal APIs reject absent credentials and user JWTs with 401, valid non-Order callers with 403",
+        "result": "PASS"
+      },
+      {
+        "check": "Real User registration/login/JWT and persistent Product create/browse HTTP",
+        "result": "PASS"
+      },
+      {
+        "check": "Inventory real Product existence validation, OFF_SALE initialization, stock ledger, CAS, idempotency and public field boundary",
+        "result": "PASS"
+      },
+      {
+        "check": "Four concurrent same-key Inventory initializations: one 201, three 200, seven units once and one INITIAL ledger row",
+        "result": "PASS",
+        "contenders": 4,
+        "created": 1,
+        "replays": 3,
+        "initialLedgerRows": 1
+      },
+      {
+        "check": "Inventory/Cart start healthy with Product offline; persisted replays succeed, new writes fail without effects, Product restart restores operation",
+        "result": "PASS"
+      },
+      {
+        "check": "Inventory insufficient/uninitialized batches roll back every row; canonical batch replay, order/key fingerprint and batch release verified",
+        "result": "PASS"
+      },
+      {
+        "check": "Sixteen concurrent HTTP reservations for eight units: eight accepted/eight insufficient; confirm/release idempotency, terminal conflicts and conservation",
+        "result": "PASS",
+        "contenders": 16,
+        "workers": 8,
+        "accepted": 8,
+        "insufficient": 8,
+        "finalStock": {
+          "available": 7,
+          "reserved": 0,
+          "sold": 1
+        }
+      },
+      {
+        "check": "Release-before-reserve fence prevents resurrection; new expired reserve rejected; existing expiry retains stock and permits explicit confirmation",
+        "result": "PASS"
+      },
+      {
+        "check": "Four concurrent same-key Cart PATCH commands: four 200 original responses, one version/revision increment",
+        "result": "PASS",
+        "contenders": 4,
+        "successfulResponses": 4,
+        "versionIncrements": 1
+      },
+      {
+        "check": "Cart authenticated CRUD, canonical virtual empty response, stale versions/idempotency and OFF_SALE increase rejection/decrease/delete acceptance",
+        "result": "PASS"
+      },
+      {
+        "check": "Cart snapshot consistency, delete/re-add ABA protection, cleanup order deduplication/replay and concurrent version CAS",
+        "result": "PASS"
+      },
+      {
+        "check": "All four restarted JVMs retain User/Product/Inventory/Cart state and operation deduplication",
+        "result": "PASS",
+        "previousPids": {
+          "user": 30600,
+          "inventory": 30632,
+          "cart": 3784,
+          "product": 7152
+        },
+        "restartedPids": {
+          "user": 16184,
+          "product": 30512,
+          "inventory": 22256,
+          "cart": 29636
+        }
+      },
+      {
+        "check": "Only validation JVMs stopped; existing local MySQL listeners remain available",
+        "result": "PASS"
+      }
+    ],
+    "serviceLogs": [
+      "cart-first.log",
+      "cart-product-offline.log",
+      "cart-restarted.log",
+      "inventory-first.log",
+      "inventory-product-offline.log",
+      "inventory-restarted.log",
+      "product-dependency-recovered.log",
+      "product-first.log",
+      "product-restarted.log",
+      "user-first.log",
+      "user-restarted.log"
+    ]
+  },
+  "notRun": [
+    "Docker/Compose/Testcontainers",
+    "IDEA GUI start",
+    "MySQL server restart",
+    "new-service checksum corruption test",
+    "Order/Payment or six-service E2E",
+    "detector/Vue/load tests"
+  ],
+  "dataPolicy": "Only new schemas/accounts, migrations and retained random acceptance records; no database resets. Only own validation JVMs stopped."
+}

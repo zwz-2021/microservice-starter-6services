@@ -1,0 +1,33 @@
+# Optional Spring JSON file output in a separate host directory for each service.
+# On native Linux, create the six directories writable by the image's UID 65532.
+services:
+  user-service:
+    environment:
+      LOGGING_FILE_NAME: /var/log/business/user-service.log
+    volumes:
+      - ${OBS_LOG_ROOT:-./.local/service-logs}/user-service:/var/log/business
+  product-service:
+    environment:
+      LOGGING_FILE_NAME: /var/log/business/product-service.log
+    volumes:
+      - ${OBS_LOG_ROOT:-./.local/service-logs}/product-service:/var/log/business
+  inventory-service:
+    environment:
+      LOGGING_FILE_NAME: /var/log/business/inventory-service.log
+    volumes:
+      - ${OBS_LOG_ROOT:-./.local/service-logs}/inventory-service:/var/log/business
+  cart-service:
+    environment:
+      LOGGING_FILE_NAME: /var/log/business/cart-service.log
+    volumes:
+      - ${OBS_LOG_ROOT:-./.local/service-logs}/cart-service:/var/log/business
+  order-service:
+    environment:
+      LOGGING_FILE_NAME: /var/log/business/order-service.log
+    volumes:
+      - ${OBS_LOG_ROOT:-./.local/service-logs}/order-service:/var/log/business
+  payment-service:
+    environment:
+      LOGGING_FILE_NAME: /var/log/business/payment-service.log
+    volumes:
+      - ${OBS_LOG_ROOT:-./.local/service-logs}/payment-service:/var/log/business

@@ -1,0 +1,3 @@
+infrastructure/mysql/init.sh text eol=lf
+mvnw text eol=lf
+scripts/*.sh text eol=lf

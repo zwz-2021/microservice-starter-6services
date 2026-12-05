@@ -1,0 +1,35 @@
+server:
+  address: ${BIND_ADDRESS:127.0.0.1}
+  port: ${PORT:8082}
+  tomcat:
+    connection-timeout: 5s
+spring:
+  config:
+    import: classpath:observability.properties
+  application:
+    name: product-service
+  datasource:
+    url: ${PRODUCT_DB_URL}
+    username: ${PRODUCT_DB_USER}
+    password: ${PRODUCT_DB_PASSWORD}
+    hikari:
+      connection-timeout: 1000
+      maximum-pool-size: 8
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      connection-init-sql: "SET SESSION time_zone = '+00:00', innodb_lock_wait_timeout = 1"
+  flyway:
+    url: ${PRODUCT_DB_URL}
+    user: ${PRODUCT_MIGRATION_USER}
+    password: ${PRODUCT_MIGRATION_PASSWORD}
+    clean-disabled: true
+  jackson:
+    deserialization:
+      fail-on-trailing-tokens: true
+app:
+  jwt:
+    public-key: ${JWT_PUBLIC_KEY_PATH}
+    kid: ${JWT_KID}
+  internal:
+    order: ${ORDER_SERVICE_TOKEN:}
+    cart: ${CART_SERVICE_TOKEN:}
+    inventory: ${INVENTORY_SERVICE_TOKEN:}

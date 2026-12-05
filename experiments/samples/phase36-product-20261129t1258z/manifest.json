@@ -1,0 +1,744 @@
+{
+  "runId": "phase36-product-20261129t1258z",
+  "startUtc": "2026-11-29T13:00:39.941000Z",
+  "endUtc": "2026-11-29T13:16:55.129410Z",
+  "services": [
+    "user-service",
+    "product-service",
+    "inventory-service",
+    "cart-service",
+    "order-service",
+    "payment-service"
+  ],
+  "faults": [],
+  "recoveries": [],
+  "loads": [
+    {
+      "role": "calibration",
+      "load": "calibration-product-2rps",
+      "durationSeconds": 240,
+      "targetRequestsPerSecond": 2,
+      "startUtc": "2026-11-29T13:00:55.070843Z",
+      "requests": 480,
+      "successes": 480,
+      "statusCounts": {
+        "200": 480
+      },
+      "requestsByService": {
+        "user-service": 0,
+        "product-service": 480,
+        "inventory-service": 0,
+        "cart-service": 0,
+        "order-service": 0,
+        "payment-service": 0
+      },
+      "endUtc": "2026-11-29T13:04:55.099812Z",
+      "logStatusCounts": {
+        "200": 480
+      }
+    },
+    {
+      "role": "calibration",
+      "load": "calibration-product-4rps",
+      "durationSeconds": 240,
+      "targetRequestsPerSecond": 4,
+      "startUtc": "2026-11-29T13:04:55.099812Z",
+      "requests": 960,
+      "successes": 960,
+      "statusCounts": {
+        "200": 960
+      },
+      "requestsByService": {
+        "user-service": 0,
+        "product-service": 960,
+        "inventory-service": 0,
+        "cart-service": 0,
+        "order-service": 0,
+        "payment-service": 0
+      },
+      "endUtc": "2026-11-29T13:08:55.109066Z",
+      "logStatusCounts": {
+        "200": 960
+      }
+    },
+    {
+      "role": "release_validation",
+      "load": "release-product-2rps",
+      "durationSeconds": 240,
+      "targetRequestsPerSecond": 2,
+      "startUtc": "2026-11-29T13:08:55.109066Z",
+      "requests": 480,
+      "successes": 480,
+      "statusCounts": {
+        "200": 480
+      },
+      "requestsByService": {
+        "user-service": 0,
+        "product-service": 480,
+        "inventory-service": 0,
+        "cart-service": 0,
+        "order-service": 0,
+        "payment-service": 0
+      },
+      "endUtc": "2026-11-29T13:12:55.119169Z",
+      "logStatusCounts": {
+        "200": 480
+      }
+    },
+    {
+      "role": "release_validation",
+      "load": "release-product-4rps",
+      "durationSeconds": 240,
+      "targetRequestsPerSecond": 4,
+      "startUtc": "2026-11-29T13:12:55.119169Z",
+      "requests": 960,
+      "successes": 960,
+      "statusCounts": {
+        "200": 960
+      },
+      "requestsByService": {
+        "user-service": 0,
+        "product-service": 960,
+        "inventory-service": 0,
+        "cart-service": 0,
+        "order-service": 0,
+        "payment-service": 0
+      },
+      "endUtc": "2026-11-29T13:16:55.129410Z",
+      "logStatusCounts": {
+        "200": 960
+      }
+    }
+  ],
+  "protocol": {
+    "frozenUtc": "2026-11-29T12:59:25.334956Z",
+    "route": "GET /api/products",
+    "service": "product-service",
+    "steps": [
+      {
+        "role": "calibration",
+        "load": "calibration-product-2rps",
+        "durationSeconds": 240,
+        "targetRequestsPerSecond": 2
+      },
+      {
+        "role": "calibration",
+        "load": "calibration-product-4rps",
+        "durationSeconds": 240,
+        "targetRequestsPerSecond": 4
+      },
+      {
+        "role": "release_validation",
+        "load": "release-product-2rps",
+        "durationSeconds": 240,
+        "targetRequestsPerSecond": 2
+      },
+      {
+        "role": "release_validation",
+        "load": "release-product-4rps",
+        "durationSeconds": 240,
+        "targetRequestsPerSecond": 4
+      }
+    ],
+    "cadenceSeconds": 15,
+    "supportSeconds": 120,
+    "maturitySeconds": 180,
+    "totalRounds": 65
+  },
+  "productProcessStartedUtc": "2026-11-29T12:58:18.600346829Z",
+  "warmupCompletedUtc": "2026-11-29T13:00:54.992171Z",
+  "protocolSha256": "5619083c7e6cec737b5923d261474792bc0add6d02ca42ae1ed6e5e210b1dc93",
+  "reviewedUtc": "2026-11-29T13:19:55.241576Z",
+  "schemaVersion": 1,
+  "cadenceSeconds": 15,
+  "windowSeconds": 120,
+  "maturitySeconds": 180,
+  "fill": "none",
+  "summary": {
+    "rounds": 65,
+    "platformFaults": 0,
+    "queryGaps": 0,
+    "recordingGaps": 0,
+    "repeatedOrOldEvaluations": 0,
+    "byService": {
+      "user-service": {
+        "windows": 65,
+        "scrapeReady": 65,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 65
+      },
+      "product-service": {
+        "windows": 65,
+        "scrapeReady": 65,
+        "validCore4": 62,
+        "normalEligible": 55,
+        "below50": 0,
+        "unknownRequestCount": 3
+      },
+      "inventory-service": {
+        "windows": 65,
+        "scrapeReady": 65,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 65
+      },
+      "cart-service": {
+        "windows": 65,
+        "scrapeReady": 65,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 65
+      },
+      "order-service": {
+        "windows": 65,
+        "scrapeReady": 65,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 65
+      },
+      "payment-service": {
+        "windows": 65,
+        "scrapeReady": 65,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 65
+      }
+    },
+    "byLoad": {
+      "unlabelled": {
+        "windows": 12,
+        "scrapeReady": 12,
+        "validCore4": 0,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 12
+      },
+      "partial": {
+        "windows": 48,
+        "scrapeReady": 48,
+        "validCore4": 7,
+        "normalEligible": 0,
+        "below50": 0,
+        "unknownRequestCount": 41
+      },
+      "calibration-product-2rps": {
+        "windows": 48,
+        "scrapeReady": 48,
+        "validCore4": 8,
+        "normalEligible": 8,
+        "below50": 0,
+        "unknownRequestCount": 40
+      },
+      "calibration-product-2rps->calibration-product-4rps": {
+        "windows": 48,
+        "scrapeReady": 48,
+        "validCore4": 8,
+        "normalEligible": 8,
+        "below50": 0,
+        "unknownRequestCount": 40
+      },
+      "calibration-product-4rps": {
+        "windows": 48,
+        "scrapeReady": 48,
+        "validCore4": 8,
+        "normalEligible": 8,
+        "below50": 0,
+        "unknownRequestCount": 40
+      },
+      "calibration-product-4rps->release-product-2rps": {
+        "windows": 48,
+        "scrapeReady": 48,
+        "validCore4": 8,
+        "normalEligible": 8,
+        "below50": 0,
+        "unknownRequestCount": 40
+      },
+      "release-product-2rps": {
+        "windows": 48,
+        "scrapeReady": 48,
+        "validCore4": 8,
+        "normalEligible": 8,
+        "below50": 0,
+        "unknownRequestCount": 40
+      },
+      "release-product-2rps->release-product-4rps": {
+        "windows": 48,
+        "scrapeReady": 48,
+        "validCore4": 8,
+        "normalEligible": 8,
+        "below50": 0,
+        "unknownRequestCount": 40
+      },
+      "release-product-4rps": {
+        "windows": 42,
+        "scrapeReady": 42,
+        "validCore4": 7,
+        "normalEligible": 7,
+        "below50": 0,
+        "unknownRequestCount": 35
+      }
+    },
+    "byLoadService": {
+      "unlabelled": {
+        "user-service": {
+          "windows": 2,
+          "scrapeReady": 2,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 2
+        },
+        "product-service": {
+          "windows": 2,
+          "scrapeReady": 2,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 2
+        },
+        "inventory-service": {
+          "windows": 2,
+          "scrapeReady": 2,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 2
+        },
+        "cart-service": {
+          "windows": 2,
+          "scrapeReady": 2,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 2
+        },
+        "order-service": {
+          "windows": 2,
+          "scrapeReady": 2,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 2
+        },
+        "payment-service": {
+          "windows": 2,
+          "scrapeReady": 2,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 2
+        }
+      },
+      "partial": {
+        "user-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "product-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 7,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 1
+        },
+        "inventory-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "cart-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "order-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "payment-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        }
+      },
+      "calibration-product-2rps": {
+        "user-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "product-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 8,
+          "normalEligible": 8,
+          "below50": 0,
+          "unknownRequestCount": 0
+        },
+        "inventory-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "cart-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "order-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "payment-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        }
+      },
+      "calibration-product-2rps->calibration-product-4rps": {
+        "user-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "product-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 8,
+          "normalEligible": 8,
+          "below50": 0,
+          "unknownRequestCount": 0
+        },
+        "inventory-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "cart-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "order-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "payment-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        }
+      },
+      "calibration-product-4rps": {
+        "user-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "product-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 8,
+          "normalEligible": 8,
+          "below50": 0,
+          "unknownRequestCount": 0
+        },
+        "inventory-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "cart-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "order-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "payment-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        }
+      },
+      "calibration-product-4rps->release-product-2rps": {
+        "user-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "product-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 8,
+          "normalEligible": 8,
+          "below50": 0,
+          "unknownRequestCount": 0
+        },
+        "inventory-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "cart-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "order-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "payment-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        }
+      },
+      "release-product-2rps": {
+        "user-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "product-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 8,
+          "normalEligible": 8,
+          "below50": 0,
+          "unknownRequestCount": 0
+        },
+        "inventory-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "cart-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "order-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "payment-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        }
+      },
+      "release-product-2rps->release-product-4rps": {
+        "user-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "product-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 8,
+          "normalEligible": 8,
+          "below50": 0,
+          "unknownRequestCount": 0
+        },
+        "inventory-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "cart-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "order-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        },
+        "payment-service": {
+          "windows": 8,
+          "scrapeReady": 8,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 8
+        }
+      },
+      "release-product-4rps": {
+        "user-service": {
+          "windows": 7,
+          "scrapeReady": 7,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 7
+        },
+        "product-service": {
+          "windows": 7,
+          "scrapeReady": 7,
+          "validCore4": 7,
+          "normalEligible": 7,
+          "below50": 0,
+          "unknownRequestCount": 0
+        },
+        "inventory-service": {
+          "windows": 7,
+          "scrapeReady": 7,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 7
+        },
+        "cart-service": {
+          "windows": 7,
+          "scrapeReady": 7,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 7
+        },
+        "order-service": {
+          "windows": 7,
+          "scrapeReady": 7,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 7
+        },
+        "payment-service": {
+          "windows": 7,
+          "scrapeReady": 7,
+          "validCore4": 0,
+          "normalEligible": 0,
+          "below50": 0,
+          "unknownRequestCount": 7
+        }
+      }
+    }
+  },
+  "sha256": {
+    "evidence.jsonl.gz": "26c8ef0a162abd89105911f113ca92f71a41c73712718a8aeeb254360c39030e",
+    "samples.jsonl.gz": "68f42fa013385b2e7396c877db227ac3497060c13f1e7c816c98fcc913960273"
+  }
+}

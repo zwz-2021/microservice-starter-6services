@@ -1,0 +1,40 @@
+# Small synthetic counter series validate rule semantics independently of live acceptance.
+rule_files: [rules.yml]
+fuzzy_compare: true
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="business",service_name="cart-service",instance="cart:8084"}'
+        values: '1+0x8 0+0x3'
+      - series: 'up{job="business",service_name="order-service",instance="order:8085"}'
+        values: '1+0x12'
+      - series: 'http_server_requests_seconds_count{job="business",service_name="cart-service",status="200"}'
+        values: '0+15x8 stale _ _ _'
+      - series: 'http_server_requests_seconds_count{job="business",service_name="order-service",status="500"}'
+        values: '0+15x12'
+    promql_expr_test:
+      - expr: business:errors_5xx_per_second
+        eval_time: 2m
+        exp_samples:
+          - {labels: 'business:errors_5xx_per_second{service_name="cart-service"}', value: 0}
+          - {labels: 'business:errors_5xx_per_second{service_name="order-service"}', value: 1}
+      - expr: business:qps
+        eval_time: 2m30s
+        exp_samples:
+          - {labels: 'business:qps{service_name="order-service"}', value: 1}
+      - expr: business:errors_5xx_per_second
+        eval_time: 2m30s
+        exp_samples:
+          - {labels: 'business:errors_5xx_per_second{service_name="order-service"}', value: 1}
+      - expr: business:up
+        eval_time: 2m30s
+        exp_samples:
+          - {labels: 'business:up{service_name="cart-service"}', value: 0}
+          - {labels: 'business:up{service_name="order-service"}', value: 1}
+    alert_rule_test:
+      - alertname: BusinessServiceUnavailable
+        eval_time: 2m30s
+        exp_alerts:
+          - exp_labels: {job: business, instance: 'cart:8084', service_name: cart-service, severity: critical}
+            exp_annotations: {summary: 'Prometheus cannot scrape cart-service'}
