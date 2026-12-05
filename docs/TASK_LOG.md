@@ -1023,6 +1023,10 @@ $py = '.local/phase36-if-env/Scripts/python.exe'
 - `.local/phase36-if-env/Scripts/python.exe -B -m pytest -q detection-platform scripts/test_capture_six_service_day.py scripts/test_run_six_service_day.py`：**320 passed in 66.53s，exit 0**。
 - 本机预检输出 `.local/codex-cloud/local-preflight.json`：exit 1，正确报告 Windows、默认 JDK 25 以及 PATH 缺少 sh，不满足 Linux 云端要求；锁定 Python 依赖和主要科学计算库导入通过。Docker 双选择器冲突的实际检查正确阻断、不访问 daemon，检查程序 exit 0。
 - `git ls-remote git@github.com:zwz-2021/microservice-starter-6services.git`：exit 0、无 refs，确认 SSH 可读且初始为空。
+- 审核快照共 321 文件、约 3.03 MB；逐文件 SHA-256 校验与私钥/token/JWT 形式扫描未发现阻断项。`git -c core.whitespace=cr-at-eol diff --cached --check`：exit 0。初次普通 diff 检查把原有 CRLF 判作尾随空白；此检查显式识别 CR，不修改或重编码原样本。
+- 在 `.local/codex-cloud/publish` 独立 Git 仓库提交并 `git push -u origin main`：exit 0；GitHub branches/main 读回初始源码提交 `197502838dcdb434a0648a36f08cb605635e06b7`。发布副本工作区干净，原工作区仍为初始化提交 `1929c7a`，原有修改全部保留。
+- 原工作区只新增名为 `cloud` 的 Git remote，供识别 GitHub 仓库；原 main 不跟踪云端 main，二者历史独立。后续上传应从发布副本或正常 GitHub 克隆工作，禁止强推原工作区来覆盖云端历史。
+- 推送后再次查询 Codex 环境，仍仅见未绑定仓库的 Default environment。浏览器访问 Codex 跳转到 ChatGPT 登录入口；已上传源码，但不能将此报告为已创建/发布可复用云端环境。
 
 ### 尚未验证与下一任务
 
