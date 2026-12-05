@@ -1033,3 +1033,15 @@ $py = '.local/phase36-if-env/Scripts/python.exe'
 本轮准备不改变业务 API、数据库所有权、Schema、交易状态机或 IF 门槛。未运行 Linux 完整安装、云端 Maven/Vue 构建或云端九容器短采；云端环境发布与首次启动仍须在已登录的 Codex 界面完成并实测。18 小时持续运行、存储/导出能力尚未证实。首次模型发布没有 previous，不能据此宣称成功回滚；仍须另一个可审计且有效的旧版本。
 
 下一小任务：使用云端继续提示词，在发布后的环境实测短采并记录条件，再决定正式长采。Phase 3.7 仍未完成。
+
+## 2026-12-05 云端依赖实测与继续执行交接
+
+用户完成 ChatGPT 登录和 GitHub 新仓库授权后，已在 Codex 云端设置选中唯一仓库 `zwz-2021/microservice-starter-6services` 的 main，并启动“设置 microservice-starter-6services”准备会话。环境已命名 `six-services-phase37`、仅本人使用；截至本条记录，尚未发布，不能把已保存状态当作已可选运行。
+
+准备会话读回源码 `9347f52b7b183215d49a897bffec866f846fcfce`。当前已观察到精确 CPython 3.13.13 及锁定 Python 依赖安装成功、320 项 pytest 通过；完整 JDK 21 与六服务 JAR 构建成功。Maven 测试 79 项通过、30 项因未配置 `*_IT_DB_URL` 跳过，0 失败/错误。MySQL、Prometheus、Jaeger、Temurin 固定摘要及六服务镜像已准备。
+
+实测发现 rootless Docker 与默认 umask 077 导致日志目录、公开基础设施配置及构建 JAR/Agent 读取问题。准备会话以独立服务目录 bind、容器用户命名空间内的 UID 65532 所有权，以及限定到公开文件的读取权限修复，不修改业务/模型代码。同步修订 `docs/CODEX_CLOUD.md` 的 Linux 步骤；两个 Bash 文档块均通过 `bash -n`，文档中新示例不冒充全部已逐字执行的命令。后续优先采用准备会话保存的实测 Start skill。
+
+最新短采已观察九个容器启动，真实订单 PAID、支付 SUCCESS，六个 Prometheus 目标 up=1，已完成片段的 HTTP/日志对账一致。整批 648 秒负载、180 秒成熟等待、最终封包重放与停止检查仍在云端进行，**尚不能写为整批通过**。没有运行正式 18 小时采集，没有发布模型，持续运行上限及证据导出仍待确认。
+
+用户要求将剩余工作交给云端。当前客户端的 handoff_thread 明确不支持 cloud handoff，也不能迁移调用中的本聊天；因此延续现有云端准备会话负责后续核验、保存配置及可用范围内的发布。保留原本地聊天与历史，不重启或重复正在运行的采集。云端会话地址：`https://chatgpt.com/local/6b141859-9ad0-83e9-8b5f-da3b9dc4a036`（URL 的 local 字段是该网页路由，实际准备运行在云端 VM）。最终环境发布状态需以该会话和环境列表读回为准。

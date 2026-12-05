@@ -51,6 +51,8 @@ Python patch 和 IF 包版本会参与模型重载一致性校验，不得随意
 
 下列命令使用现有九容器拓扑，创建新项目和独立卷，不新增基础设施。先通过 Docker 预检；镜像拉取/构建失败时停在该步，不继续 prepare。
 
+本次云端准备使用 **rootless Docker、`umask 077`**。优先执行已保存环境 Start skill 中的实测步骤，再用下列检查核对结果。不要全局修改 umask；仅调整下面明确列出的公开配置、构建产物和本批次日志目录。私钥、私有环境文件及其父目录保持 `provision.py` 设置的权限。
+
 ```bash
 set -euo pipefail
 PY=.local/codex-cloud-venv/bin/python
@@ -58,6 +60,19 @@ ENV_FILE=.local/observability-compose/config.env
 PREFIX=phase37-cloud
 "$PY" -B scripts/codex-cloud-check.py --require-docker
 "$PY" -B infrastructure/provision.py
+
+# umask 077 下，明确允许容器读取公开配置和遍历其目录。
+chmod 755 infrastructure infrastructure/mysql infrastructure/prometheus infrastructure/jaeger
+chmod 755 infrastructure/mysql/init.sh
+chmod 644 infrastructure/jaeger/config.yml \
+  infrastructure/prometheus/prometheus.yml infrastructure/prometheus/rules.yml \
+  infrastructure/prometheus/rules.test.yml
+# Docker COPY 保留文件模式；镜像内应用以 UID 65532 读取这些已构建产物。
+for svc in user-service product-service inventory-service cart-service order-service payment-service; do
+  chmod a+r "$svc/target/$svc-0.1.0-SNAPSHOT.jar"
+done
+chmod a+r .local/observability-tools/opentelemetry-javaagent-2.33.1.jar
+
 docker compose -p "$PREFIX" --env-file "$ENV_FILE" config --quiet
 docker compose -p "$PREFIX" --env-file "$ENV_FILE" build
 docker compose -p "$PREFIX" --env-file "$ENV_FILE" pull mysql prometheus jaeger
@@ -66,11 +81,21 @@ docker compose -p "$PREFIX" --env-file "$ENV_FILE" pull mysql prometheus jaeger
 RUN=".local/phase37-cloud-smoke-$(date -u +%Y%m%d-%H%M%S)"
 "$PY" -B scripts/run-six-service-day.py prepare --run-dir "$RUN" --image-prefix "$PREFIX"
 
-# 仅修改本次新建的六个空日志目录，供镜像 UID 65532 写入。
-# 当前用户保留读/遍历能力；父批次目录仍归当前用户。
+# rootless Docker：在其用户命名空间内设置所有权，不能直接宿主 chown 65532。
+# 复用刚才构建所用、已缓存且固定 digest 的 Temurin 基础镜像。
+BASE_IMAGE=$(awk '$1 == "FROM" {print $2; exit}' infrastructure/business.Dockerfile)
+docker image inspect "$BASE_IMAGE" >/dev/null
 for svc in user-service product-service inventory-service cart-service order-service payment-service; do
-  sudo chown 65532:65532 "$RUN/logs/$svc"
-  sudo chmod 755 "$RUN/logs/$svc"
+  log_dir=$(cd "$RUN/logs/$svc" && pwd -P)
+  # 每个服务目录独立 bind；不要挂载权限为 0700 的 logs 父目录。
+  docker run --rm --pull never --network none --user 0:0 --entrypoint sh \
+    --mount "type=bind,src=$log_dir,dst=/logs" "$BASE_IMAGE" \
+    -ec 'chown 65532:65532 /logs; chmod 755 /logs'
+  docker run --rm --pull never --network none --user 65532:65532 --entrypoint sh \
+    --mount "type=bind,src=$log_dir,dst=/logs" "$BASE_IMAGE" \
+    -ec 'printf "%s\n" uid65532-ok > /logs/.uid65532-probe'
+  # 宿主采集器也必须能读；保留这个非日志探针，不触碰业务证据。
+  test "$(cat "$log_dir/.uid65532-probe")" = uid65532-ok
 done
 
 "$PY" -B scripts/capture-six-service-day.py --run-dir "$RUN" --phase-scale 0.01 --plan-only
@@ -80,7 +105,9 @@ done
 "$PY" -B scripts/run-six-service-day.py status --run-dir "$RUN"
 ```
 
-若当前用户为 root，可省略 `sudo`；若没有权限，应修复本次目录的所有权/ACL 后再运行，不能开放所有目录为全员可写。镜像构建默认生成 `<PREFIX>-<service>:latest`；若实际 Compose 使用不同命名，先 `docker image inspect` 核对，再明确指定 `--image-prefix`，不能假定 Windows 的历史镜像前缀存在。
+只有普通 rootful Docker、且未启用用户命名空间映射时，才可把上述容器内所有权设置替换为针对六个服务目录逐个执行的宿主 `sudo chown 65532:65532` 和 `sudo chmod 755`；仍须验证容器写入与宿主读取。当前 rootless 云端不适用该替代方法。若权限验证失败，停止并按已保存 Start skill 排查，不能广泛递归改权限或开放目录为全员可写。
+
+镜像构建默认生成 `<PREFIX>-<service>:latest`；若实际 Compose 使用不同命名，先 `docker image inspect` 核对，再明确指定 `--image-prefix`，不能假定 Windows 的历史镜像前缀存在。
 
 短采计划和运行必须使用相同 `--phase-scale 0.01`。正式计划使用新目录和默认比例 1，不复用短采目录。结束后保留原始文件和项目卷，使用运行器的 `stop` 停止；禁止 `down -v`、`volume prune` 或清空 `.local/`。
 
